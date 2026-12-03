@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#142e2d">
+  <meta name="description" content="2026 서울대학교 산업인력개발사 기말고사 대비: 역사연구, 9~14주차 학습, 주제 연결, 논술 실전연습과 APA 7판.">
+  <title>산업인력개발사 | 기말 논술 학습실</title>
+  <meta name="robots" content="noindex,nofollow">
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./assets/style.css?v=4">
+  <script src="./assets/content.js?v=4" defer></script>
+  <script src="./assets/app.js?v=4" defer></script>
+</head>
+<body>
+  <div class="app-frame">
+    <aside class="rail" id="rail">
+      <a class="identity" href="#home" data-link="home" aria-label="학습실 홈">
+        <span class="identity-mark">H<span class="mark-dot">.</span></span>
+        <span><strong>HRD HISTORY</strong><small>INDUSTRIAL HUMAN DEVELOPMENT</small></span>
+      </a>
+      <div class="rail-section-label">2026 FALL SEMINAR</div>
+      <nav class="rail-nav" id="mainNav" aria-label="학습 메뉴">
+        <a href="#home" data-link="home" class="nav-entry active"><span class="nav-symbol">⌂</span><span>학습실 홈</span><span class="nav-chevron">↗</span></a>
+        <a href="#method" data-link="method" class="nav-entry"><span class="nav-symbol">◇</span><span>역사연구 방법</span></a>
+        <a href="#weeks" data-link="weeks" class="nav-entry"><span class="nav-symbol">▤</span><span>주차별 강의</span></a>
+        <a href="#connections" data-link="connections" class="nav-entry"><span class="nav-symbol">⌁</span><span>주제 연결</span></a>
+        <a href="#essays" data-link="essays" class="nav-entry"><span class="nav-symbol">✎</span><span>논술 연습실</span></a>
+        <a href="#apa" data-link="apa" class="nav-entry"><span class="nav-symbol">§</span><span>APA 10점</span></a>
+      </nav>
+      <div class="rail-bottom">
+        <div class="rail-progress"><div class="rail-progress-top"><span>나의 학습 진도</span><strong id="railProgressNum">0%</strong></div><div class="meter"><span id="railProgressFill"></span></div><p id="railProgressText">첫 강의부터 시작해 보세요.</p></div>
+        <div class="rail-foot">서울대학교 · 산업인력개발사<br>정진철 교수 · 2026년 2학기</div>
+      </div>
+    </aside>
+
+    <div class="workspace">
+      <header class="topbar">
+        <button id="menuToggle" class="icon-button mobile-menu" aria-label="메뉴 열기">☰</button>
+        <div class="breadcrumb" id="crumb">산업인력개발사 <span>/</span> 기말 학습실</div>
+        <div class="top-actions">
+          <button class="search-trigger" id="searchTrigger" aria-label="학습 내용 검색"><span>⌕</span><span>내용 검색</span><kbd>/</kbd></button>
+          <span class="top-date">DEC 10 · 18:30</span>
+          <button id="themeToggle" class="icon-button" title="화면 모드 전환" aria-label="화면 모드 전환">☼</button>
+        </div>
+      </header>
+      <main id="app" class="main" tabindex="-1"><div class="loader">학습실을 불러오고 있습니다…</div></main>
+      <footer class="bottom-footer">
+        <span>산업인력개발사 · 학습용 정리</span><span>강의안 · 발표자료 · OBS 전사 근거 구분 · 실제 출제문제 아님</span>
+      </footer>
+    </div>
+  </div>
+
+  <nav class="mobile-bottom-nav" aria-label="모바일 빠른 이동">
+    <a href="#home" data-link="home"><span>⌂</span>홈</a>
+    <a href="#weeks" data-link="weeks"><span>▤</span>강의</a>
+    <a href="#connections" data-link="connections"><span>⌁</span>연결</a>
+    <a href="#essays" data-link="essays"><span>✎</span>논술</a>
+    <a href="#apa" data-link="apa"><span>§</span>APA</a>
+  </nav>
+
+  <div class="search-overlay hidden" id="searchOverlay" aria-hidden="true">
+    <div class="search-backdrop" data-dismiss="search"></div>
+    <div class="search-panel" role="dialog" aria-modal="true" aria-labelledby="searchTitle">
+      <div class="search-panel-top"><strong id="searchTitle">학습 내용 검색</strong><button class="icon-button" id="searchClose" aria-label="검색 닫기">×</button></div>
+      <input id="globalSearch" type="search" placeholder="개념 · 주차 · 국가 · 역사연구… " autocomplete="off" aria-label="검색어">
+      <div id="searchResults" class="search-results"></div>
+    </div>
+  </div>
+  <div id="toast" role="status" aria-live="polite" class="toast"></div>
+  <div id="modalBackdrop" class="drawer-backdrop hidden" data-dismiss="menu"></div>
+</body>
+</html>
