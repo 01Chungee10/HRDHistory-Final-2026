@@ -38,7 +38,7 @@ function sectionTitle(title,sub="",more=""){return '<div class="label-line"><h2>
 function pageHead(k,title,subtitle,end=""){return '<div class="page-header"><div><div class="eyebrow">'+E(k)+'</div><h1>'+E(title)+'</h1><p>'+E(subtitle)+'</p></div>'+(end?'<div class="header-side">'+end+'</div>':"")+'</div>';}
 function renderWeekCard(w){
   const isDone=!!state.done[w.id];
-  return '<a class="card interactive week-card '+(isDone?"active":"")+'" href="#week-'+w.id+'"><div class="week-card-top"><span class="week-number">'+w.id+'<span style="font-size:12px;margin-left:5px">W</span></span><span class="week-status">'+(isDone?"✓ 학습 완료":"강의 읽기 →")+'</span></div><h3 class="week-title">'+E(w.title)+'</h3><p class="week-desc">'+E(w.summary)+'</p><div class="tag-row">'+w.topics.slice(0,2).map(t=>'<span class="tag">'+E(t)+'</span>').join("")+'</div><div class="card-footer"><small>2026.'+E(w.date)+'</small><span class="number-tag">OPEN LECTURE ↗</span></div></a>';
+  return '<a class="card interactive week-card '+(isDone?"active":"")+'" href="#source-'+w.id+'"><div class="week-card-top"><span class="week-number">'+w.id+'<span style="font-size:12px;margin-left:5px">W</span></span><span class="week-status">'+(isDone?"✓ 학습 완료":"강의 읽기 →")+'</span></div><h3 class="week-title">'+E(w.title)+'</h3><p class="week-desc">'+E(w.summary)+'</p><div class="tag-row">'+w.topics.slice(0,2).map(t=>'<span class="tag">'+E(t)+'</span>').join("")+'</div><div class="card-footer"><small>2026.'+E(w.date)+'</small><span class="number-tag">OPEN SOURCE ↗</span></div></a>';
 }
 function deadline(){
  const ms=new Date(C.exam.date).getTime()-Date.now();
@@ -51,7 +51,7 @@ function deadline(){
 function toRoute(r){location.hash="#"+r;if(getRoute()===r)render();}
 function home(){
  const pr=prog();
- let html='<div class="hero"><div class="hero-main"><div class="eyebrow">SEOUL NATIONAL UNIVERSITY · HISTORY SEMINAR / 2026</div><h1>연도를 외우는 공부에서<br><em>역사를 연결해 쓰는 공부로.</em></h1><p>기말고사는 주제 간 연결을 바탕으로 한 논술 2문항. 강의의 맥락을 읽고, 역사적 근거를 검토하고, 평가준거에 맞춰 직접 답안을 작성하는 학습실입니다.</p><div class="hero-actions">'+link("weeks","주차별 학습 시작 ↗","btn cream")+link("essays","논술 실전연습","btn outline-white")+'</div></div><div class="hero-art" aria-hidden="true"><div class="orbit"><span class="orbit-label one">기록</span><span class="orbit-label two">해석</span><span class="orbit-label three">연결</span><span class="orbit-label four">맥락</span><span class="orbit-center">史</span></div></div><span class="hero-number" aria-hidden="true">26</span></div>';
+ let html='<div class="hero"><div class="hero-main"><div class="eyebrow">SEOUL NATIONAL UNIVERSITY · HISTORY SEMINAR / 2026</div><h1>강의의 표현을 읽고,<br><em>역사를 연결해 쓰기.</em></h1><p>교수 강의안의 질문과 용어, 발표자료의 구성, 수업 전사의 맥락을 먼저 확인합니다. 그다음 주제를 연결해 논술 답안을 작성하고 평가준거에 맞춰 점검합니다.</p><div class="hero-actions">'+link("sources","원자료부터 학습하기 ↗","btn cream")+link("essays","논술 실전연습","btn outline-white")+'</div></div><div class="hero-art" aria-hidden="true"><div class="orbit"><span class="orbit-label one">기록</span><span class="orbit-label two">해석</span><span class="orbit-label three">연결</span><span class="orbit-label four">맥락</span><span class="orbit-center">史</span></div></div><span class="hero-number" aria-hidden="true">26</span></div>';
  html+='<div class="kpi-row">'+kpi("시험 일시","12월 10일","목요일 · 18:30")+kpi("시험 장소","2116호","오프라인 시험")+kpi("논술 문항","2 × 50","모든 답안에 평가준거")+kpi("APA 가점","+10","APA 7판 별도 연습")+'</div>';
  html+=sectionTitle("이번 시험의 해법","5 STEP LEARNING");
  html+='<div class="path">'+[
@@ -61,10 +61,10 @@ function home(){
    ["04","논술 작성","주장→근거→해석"],
    ["05","준거 점검","빠진 요구·과장 검토"]
  ].map(a=>'<div class="path-step"><span class="path-index">'+a[0]+'</span><strong>'+a[1]+'</strong><p>'+a[2]+'</p></div>').join("")+'</div>';
- html+=sectionTitle("주차별 강의","1주차 역사연구는 별도 필수 · 9~14주차 전 범위","weeks");
+ html+=sectionTitle("주차별 강의","1주차 역사연구는 별도 필수 · 9~14주차 전 범위","sources");
  html+='<div class="grid-three">'+C.weeks.map(renderWeekCard).join("")+'</div>';
  html+=sectionTitle("지금 할 학습","실제 시험 준비를 위한 권장 흐름");
- html+='<div class="grid-two"><div class="card"><div class="eyebrow">01 · HISTORICAL METHOD</div><h3>오리엔테이션 역사연구</h3><p>사실·기록·해석과 시대 구분, 원자료·삼각검증을 모든 논술의 공통 판단기준으로 익힙니다.</p><div class="card-footer"><small>'+(state.done.method?"✓ 학습 완료":"필수 학습")+'</small>'+link("method","역사연구 학습 →","btn light sm")+'</div></div><div class="card"><div class="eyebrow">02 · ESSAY PRACTICE</div><h3>50점 통합논술 6문항</h3><p>문제의 요구·역사적 맥락·비교 기준·자료의 한계를 먼저 확인하고 답안을 직접 써봅니다.</p><div class="card-footer"><small>학습용 예상문항 · 실제 출제 아님</small>'+link("essays","논술 연습 →","btn light sm")+'</div></div></div>';
+ html+='<div class="grid-two"><div class="card"><div class="eyebrow">01 · HISTORICAL METHOD</div><h3>오리엔테이션 역사연구</h3><p>사실·기록·해석과 시대 구분, 원자료·삼각검증을 모든 논술의 공통 판단기준으로 익힙니다.</p><div class="card-footer"><small>'+(state.done.method?"✓ 학습 완료":"필수 학습")+'</small>'+link("source-01","역사연구 원자료 →","btn light sm")+'</div></div><div class="card"><div class="eyebrow">02 · ESSAY PRACTICE</div><h3>50점 통합논술 6문항</h3><p>문제의 요구·역사적 맥락·비교 기준·자료의 한계를 먼저 확인하고 답안을 직접 써봅니다.</p><div class="card-footer"><small>학습용 예상문항 · 실제 출제 아님</small>'+link("essays","논술 연습 →","btn light sm")+'</div></div></div>';
  html+=sectionTitle("7일 학습 루틴","매일 한 가지 학습 완료");
  html+='<div class="card">'+C.plan.map((d,i)=>'<label class="day-row"><span class="day-num">'+E(d.date)+'</span><span><h4>'+E(d.title)+'</h4><p>'+E(d.desc)+'</p></span><input class="done-checkbox" type="checkbox" data-day="'+i+'" '+(state.days[i]?"checked":"")+' aria-label="'+E(d.date+" 학습 완료")+'"></label>').join("")+'</div>';
  html+='<p class="source-note"><span class="symbol">ⓘ</span><span>학습진도와 논술 초안은 이 기기의 브라우저에만 저장됩니다. 다른 기기나 브라우저에는 자동으로 동기화되지 않습니다. 중요 답안은 내보내기로 보관하세요.</span></p>';
@@ -83,7 +83,8 @@ function readerView(isMethod,w){
  const m=isMethod?C.methods:w;
  const id=isMethod?"method":w.id;
  const label=isMethod?"01주차 · 오리엔테이션":"제"+w.id+"주차 · "+w.date;
- let html=pageHead("COURSE READING / "+label,m.title||m.title,m.subtitle||"");
+ let html=pageHead("STUDY SYNTHESIS / "+label,m.title||m.title,m.subtitle||"");
+ html+='<div class="notice"><strong>통합 정리 및 해설</strong><br>이 내용은 원자료를 재구성한 학습용 설명입니다. 원래 강의안·발표·전사의 표현은 '+link("source-"+(isMethod?"01":w.id),"원자료 학습실 ↗","btn sm")+'에서 확인하세요.</div>';
  if(!isMethod){
    html+='<div class="tag-row">'+w.topics.map(t=>'<span class="tag">'+E(t)+'</span>').join("")+'</div>';
  }
@@ -108,7 +109,7 @@ function readerView(isMethod,w){
 }
 function weeksIndex(){
  let html=pageHead("LECTURE ARCHIVE / 9—14 WEEKS","주차별 강의","중간고사 이후 범위를 순서대로 읽고, 역사적 개념과 사례를 자신의 말로 설명합니다.");
- html+='<div class="notice"><strong>별도 필수 · 오리엔테이션의 역사연구</strong><br>사건·기록·해석, 시대구분, 원자료와 다각적 검증은 후반부 모든 주제에 적용하는 공통 관점입니다. '+link("method","역사연구 바로가기 ↗","")+'</div>';
+ html+='<div class="notice"><strong>별도 필수 · 오리엔테이션의 역사연구</strong><br>사건·기록·해석, 시대구분, 원자료와 다각적 검증은 후반부 모든 주제에 적용하는 공통 관점입니다. '+link("source-01","역사연구 원자료 바로가기 ↗","")+'</div>';
  html+='<div class="grid-three">'+C.weeks.map(renderWeekCard).join("")+'</div>';
  html+=sectionTitle("어떻게 공부해야 하나","주차 암기 → 개념 확인 → 주제 연결 → 직접 쓰기");
  html+='<div class="path">'+[["01","읽기","강의의 중심 질문"],["02","복기","개념을 자기 말로"],["03","비교","다른 주제와 연결"],["04","검증","사료의 범위 확인"],["05","논술","50점 준거에 답하기"]].map(a=>'<div class="path-step"><span class="path-index">'+a[0]+'</span><strong>'+a[1]+'</strong><p>'+a[2]+'</p></div>').join("")+'</div>';
@@ -163,11 +164,11 @@ function apa(){
  return html;
 }
 function updateNav(route){
- let active=route==="method"?"method":route.startsWith("week-")?"weeks":route.startsWith("essay-")?"essays":route;
+ let active=route==="method"?"method":route.startsWith("week-")?"weeks":route.startsWith("essay-")?"essays":route.startsWith("source-")?"sources":route;
  for(const el of links()){
    const act=el.dataset.link===active;el.classList.toggle("active",act);if(act)el.setAttribute("aria-current","page");else el.removeAttribute("aria-current");
  }
- const label={home:"학습실 홈",method:"역사연구",weeks:"주차별 강의",connections:"주제 연결",essays:"논술 연습실",apa:"APA 가점"}[active]||"학습실";
+ const label={home:"학습실 홈",sources:"원자료 학습실",method:"역사연구",weeks:"주차별 강의",connections:"주제 연결",essays:"논술 연습실",apa:"APA 가점"}[active]||"학습실";
  document.getElementById("crumb").innerHTML="산업인력개발사 <span>/</span> "+E(label);
  document.title=label+" | 산업인력개발사 기말 논술";
 }
@@ -177,6 +178,7 @@ function render(){
  try{
    if(route==="home")root.innerHTML=home();
    else if(route==="method")root.innerHTML=readerView(true);
+   else if(route==="sources" || route.startsWith("source-"))root.innerHTML=window.SOURCE_READER.render(route);
    else if(route==="weeks")root.innerHTML=weeksIndex();
    else if(route.startsWith("week-") && week(route.slice(5)))root.innerHTML=readerView(false,week(route.slice(5)));
    else if(route==="connections")root.innerHTML=connections();
@@ -185,6 +187,7 @@ function render(){
    else if(route==="apa")root.innerHTML=apa();
    else root.innerHTML=pageHead("NOT FOUND","내용을 찾을 수 없습니다","홈으로 이동해 주세요.")+link("home","학습실 홈 →","btn primary");
    updateNav(route);prog();
+   if(route.startsWith("source-")){const strip=root.querySelector(".src-week-strip"),selected=strip?.querySelector(".src-week.selected");if(strip&&selected)strip.scrollLeft=Math.max(0,selected.offsetLeft-strip.offsetLeft-(strip.clientWidth-selected.clientWidth)/2);}
  }catch(err){console.error(err);root.innerHTML="<div class='notice'>페이지 표시 중 오류가 발생했습니다. 새로 고침하거나 홈으로 이동해 주세요.</div>"+link("home","학습실 홈","btn");}
  closeMenu();
  window.scrollTo({top:0,behavior:"instant"});
