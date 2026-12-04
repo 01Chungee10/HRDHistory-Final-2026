@@ -44,11 +44,11 @@ function getWeek(){
  const h=location.hash.replace(/^#/,"");
  return h.startsWith("source-")&&W.includes(h.slice(7))?h.slice(7):null;
 }
-function state(w){return memory[w]||(memory[w]={kind:"professor",selected:null,query:"",unit:0,raw:false});}
+function state(w){return memory[w]||(memory[w]={kind:"professor",selected:null,query:"",unit:0,raw:false,view:"all"});}
 function privateSources(w,k){const rows=pack?pack.sources.filter(x=>x.week===w&&x.kind===k):[];return w==="14"&&k==="presentation"?rows.slice().sort((a,b)=>Number(b.id==="P14Q")-Number(a.id==="P14Q")):rows;}
 function topLinks(){return '<div class="src-week-strip">'+W.map(w=>'<a class="src-week '+(getWeek()===w?"selected":"")+'" href="#source-'+w+'"><strong>'+E(w)+'</strong><span>'+E(w==="01"?"역사연구":"주차")+'</span></a>').join("")+'</div>';}
 function topCard(){
- if(publicMode())return '<section class="src-banner"><div><div class="eyebrow">SOURCE-FIRST READING / 2026</div><h2>교수 강의안 · 발표자료 · 수업 전사</h2><p>원자료를 먼저 읽고, 통합 정리와 논술용 해설을 별도로 학습합니다.</p></div><div class="src-pack-box"><div class="src-pack-status">원자료 '+pack.sources.length+'개 자동 연결 · PDF '+pack.sources.filter(x=>publicPdfLink(x)).length+'개</div><div class="src-pack-description">파일 불러오기 없이 바로 열람할 수 있습니다. 개인 연락처가 포함된 자료는 공개본을 제공합니다.</div></div></section>';
+ if(publicMode())return '<section class="src-banner"><div><div class="eyebrow">SOURCE-FIRST READING / 2026</div><h2>교수 강의안 · 발표자료 · 수업 전사</h2><p>원자료를 먼저 읽고, 통합 정리와 논술용 해설을 별도로 학습합니다.</p></div><div class="src-pack-box"><div class="src-pack-status">원자료 '+pack.sources.length+'개 자동 연결 · PDF '+pack.sources.filter(x=>publicPdfLink(x)).length+'개</div><div class="src-pack-description">PDF 전 페이지를 원본 이미지로 읽고 확대할 수 있습니다. 개인 연락처가 포함된 자료는 공개본을 제공합니다.</div></div></section>';
  if(window.__PRIVATE_COURSE_PACK&&pack)return '<section class="src-banner"><div><div class="eyebrow">SOURCE-FIRST READING / PRIVATE</div><h2>교수 강의안 · 발표자료 · 수업 전사</h2><p>원자료를 그대로 읽고, 통합 정리와 논술용 해설을 별도로 확인합니다.</p></div><div class="src-pack-box"><div class="src-pack-status">원자료 '+pack.sources.length+'개 자동 연결 · PDF '+pack.sources.filter(x=>x.pdf).length+'개</div><div class="src-pack-description">별도 파일 선택 없이 열람합니다. 원자료는 개인용 파일에 포함되어 있으며 원본 PDF는 직접 연결됩니다.</div></div></section>';
  return '<section class="src-banner"><div><div class="eyebrow">SOURCE-FIRST READING / 2026</div><h2>원자료의 표현부터 읽기</h2><p>강의안의 질문과 용어, 발표의 순서, 전사의 화자·시간표시를 구분해 확인합니다. 통합 정리와 논술용 해석은 별도로 읽을 수 있습니다.</p></div><div class="src-pack-box"><div class="src-pack-status">'+(pack?'개인 원자료 팩 연결됨 · '+pack.sources.length+'개 자료':'개인 원자료 팩 미연결')+'</div><div class="src-pack-description">'+(pack?'현재 열람 중인 원자료는 서버로 전송하지 않습니다.':'공개 학습실에는 원문 전체가 없습니다. OneDrive의 개인 원자료 JSON을 불러오면 강의안·발표·전사를 읽을 수 있습니다.')+'</div><label class="btn '+(pack?'':'primary')+' src-import-btn"><input type="file" accept=".json,application/json" data-src-import> '+(pack?'다른 학습팩 불러오기':'개인 원자료 불러오기')+' ↗</label>'+(pack&&!window.__PRIVATE_COURSE_PACK?'<button class="src-unload" data-src-action="unload">원자료 연결 해제</button>':'')+'</div></section>';
 }
@@ -144,6 +144,29 @@ function publicOutline(w,k){
  if(!entries.length)return '<div class="src-public-blank"><h3>해당 주차의 독립 발표자료 없음</h3><p>1주차는 오리엔테이션입니다.</p></div>';
  return '<div class="src-outline-caption">'+(k==="professor"?"교수 강의안의 질문·핵심 용어 목차 (일부 발췌 및 정리)":"발표자료 제목과 주제 목차 (개인 원문 팩으로 전체 읽기)")+'</div>'+entries.map((a,i)=>'<div class="src-outline-row"><span class="src-outline-num">'+String(i+1).padStart(2,"0")+'</span><div><h3>'+E(a[0])+'</h3><small>'+E(a[1])+'</small><p>'+E(a[2])+'</p></div></div>').join("");
 }
+function pageManifest(src){
+ const m=window.__PDF_PAGE_MANIFEST?.[src.id];
+ return publicPdfLink(src)&&m&&m.sha256===src.publicPdfSha256&&m.count===src.publicPdfPages&&Array.isArray(m.pages)&&m.pages.length===m.count?m:null;
+}
+function pageURL(src,page){
+ return './data/sources/pages/'+src.id+'/'+String(page).padStart(3,"0")+'.webp';
+}
+function pageFigure(src,unit,index,expanded=false,selected=false){
+ const page=unit.page,m=pageManifest(src),dim=m?.pages[page-1];
+ if(!dim)return "";
+ const url=pageURL(src,page);
+ return '<figure class="pdf-page-card" data-pdf-unit="'+index+'" id="pdf-page-'+E(src.id)+'-'+page+'"><div class="pdf-page-head"><span class="pdf-page-number">PAGE <strong>'+page+'</strong> / '+m.count+'</span><div class="pdf-page-tools"><a href="'+E(publicPdfLink(src))+'#page='+page+'" target="_blank" rel="noopener">PDF '+page+'쪽 ↗</a><button type="button" class="btn sm pdf-enlarge" data-pdf-expand="'+page+'" aria-label="'+page+'쪽 확대 보기">확대 보기 ↗</button></div></div><button type="button" class="pdf-image-button" data-pdf-expand="'+page+'" aria-label="원본 '+page+'쪽 확대"><img class="pdf-page-image" src="'+E(url)+'" width="'+dim.width+'" height="'+dim.height+'" loading="'+(selected?"eager":"lazy")+'" decoding="async" alt="'+E(src.title)+' · 원본 '+page+'쪽"></button><details class="pdf-page-text" '+(expanded?"open":"")+'><summary>이 페이지 원문 텍스트 '+(src.id==="P14Q"?"(OCR 추출)":"(텍스트 추출)")+'</summary><div class="src-text">'+readable(unit.text)+'</div></details></figure>';
+}
+function pdfToolbar(src,visible,s,which){
+ const m=pageManifest(src);
+ return '<div class="pdf-toolbar"><div class="pdf-toolbar-top"><div class="pdf-view-switch" aria-label="페이지 보기 방식"><button type="button" class="'+(s.view!=="single"?"active":"")+'" data-pdf-view="all" aria-pressed="'+(s.view!=="single")+'">전체 페이지</button><button type="button" class="'+(s.view==="single"?"active":"")+'" data-pdf-view="single" aria-pressed="'+(s.view==="single")+'">한 페이지씩</button></div><span class="pdf-toolbar-count">'+(s.query?visible.length+'개 검색 결과':m.count+'쪽')+'</span></div><div class="pdf-toolbar-nav"><button type="button" class="btn sm" data-src-action="prev" '+(which<=0?"disabled":"")+' aria-label="이전 페이지">← 이전</button><select class="pdf-goto" data-pdf-goto aria-label="PDF 페이지 이동">'+visible.map(z=>'<option value="'+z.i+'" '+(z.i===s.unit?"selected":"")+'>'+z.a.page+' / '+m.count+'쪽</option>').join("")+'</select><button type="button" class="btn sm" data-src-action="next" '+(which>=visible.length-1?"disabled":"")+' aria-label="다음 페이지">다음 →</button></div></div>';
+}
+function pdfReading(src,visible,s,which){
+ if(!visible.length)return '<div class="src-public-blank">검색 결과가 없습니다.</div>';
+ const isSingle=s.view==="single";
+ const selected=visible[which]||visible[0];
+ return '<section class="pdf-reader" data-pdf-source="'+E(src.id)+'" data-pdf-mode="'+(isSingle?"single":"all")+'">'+pdfToolbar(src,visible,s,which)+'<div class="pdf-page-stack">'+(isSingle?pageFigure(src,selected.a,selected.i,true,true):visible.map(z=>pageFigure(src,z.a,z.i,false,z.i===s.unit)).join(""))+'</div>'+(isSingle?'<div class="src-pagination"><button class="btn sm" data-src-action="prev" '+(which<=0?"disabled":"")+'>← 이전</button><span>'+selected.a.page+' / '+pageManifest(src).count+'쪽</span><button class="btn sm" data-src-action="next" '+(which>=visible.length-1?"disabled":"")+'>다음 →</button></div>':"")+'</section>';
+}
 function privateReader(w,k,s){
  const sources=privateSources(w,k);
  if(!sources.length)return '<div class="src-public-blank"><h3>이 종류의 독립 원자료가 없습니다</h3><p>다른 자료 탭을 선택해 주세요. 자료가 확인되지 않은 내용을 임의로 작성하지 않았습니다.</p></div>';
@@ -159,7 +182,7 @@ function privateReader(w,k,s){
  const imgOK=typeof imageData==="string"&&/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(imageData);
  const offline=location.protocol==="file:";
  const pdfLink=publicPdfLink(src)?'<a class="btn sm primary" href="'+E(publicPdfLink(src))+'" target="_blank" rel="noopener">'+pdfLabel(src)+'</a>':window.LOCAL_PDF_ACCESS&&src.localPdf?'<button class="btn sm primary" data-src-action="open-pdf">원본 PDF 열기 ↗</button>':offline&&src.pdfRelative&&/^(\.\.\/)+[A-Za-z0-9%_./\-]+$/.test(src.pdfRelative)?'<a class="btn sm" href="'+E(src.pdfRelative)+'" target="_blank" rel="noopener">원본 PDF ↗</a>':"";
- return '<div class="src-doc-layout"><aside class="src-doc-sidebar"><div class="src-doc-label">해당 주차의 자료 · '+sources.length+'개</div>'+sourceList(sources,s)+'<div class="src-doc-label" style="margin-top:20px">찾아보기</div><input class="src-search-field" data-src-search placeholder="원문에서 찾기" value="'+E(s.query)+'" aria-label="이 자료에서 검색"><div class="src-doc-label">'+(q?'검색 결과 ':'구간 / 페이지 ')+n+'개</div><select class="src-select" data-src-select aria-label="원문 페이지 또는 시간대">'+visible.map(z=>'<option value="'+z.i+'" '+(z.i===s.unit?'selected':'')+'>'+E(z.a.title)+'</option>').join("")+'</select><div class="src-unit-list">'+visible.map(z=>'<button class="src-unit '+(z.i===s.unit?"selected":"")+'" data-src-unit="'+z.i+'">'+E(z.a.title)+'</button>').join("")+'</div></aside><article class="src-document"><div class="src-doc-top"><div><div class="eyebrow">'+E(KINDS[k])+' · SOURCE '+E(src.id)+'</div><h2>'+E(src.title)+'</h2><p class="src-note">'+E(src.note)+'</p></div><div class="src-tools">'+pdfLink+'<button class="btn sm" data-src-action="raw">'+(s.raw?"읽기 모드":"원문 파일 형식 보기")+'</button><button class="btn sm" data-src-action="download">텍스트 저장</button></div></div>'+(s.raw?'<pre class="src-raw">'+E(src.rawText)+'</pre>':(!n?'<div class="src-public-blank">검색 결과가 없습니다.</div>':'<div class="src-pagination"><button class="btn sm" data-src-action="prev" '+(which<=0?"disabled":"")+'>← 이전</button><span>'+E(active.title)+' · '+(which+1)+' / '+n+'</span><button class="btn sm" data-src-action="next" '+(which>=n-1?"disabled":"")+'>다음 →</button></div>'+(imgOK?'<figure class="src-scan"><img src="'+E(imageData)+'" alt="발표자료 원본 '+active.page+'쪽" loading="lazy"><figcaption>원본 슬라이드 '+active.page+'쪽 · 아래 OCR 텍스트보다 이 이미지를 우선 확인</figcaption></figure>':"")+'<div class="src-text">'+readable(active.text)+'</div><div class="src-pagination"><button class="btn sm" data-src-action="prev" '+(which<=0?"disabled":"")+'>← 이전</button><span>'+E(active.title)+' · '+(which+1)+' / '+n+'</span><button class="btn sm" data-src-action="next" '+(which>=n-1?"disabled":"")+'>다음 →</button></div>'))+'<details class="src-provenance"><summary>자료 정보 / 출처 추적</summary><p>'+E(src.relative||src.file)+'</p><p>원본 SHA-256: <code>'+E(src.sha256||"")+'</code></p><p>추출본 '+Number(src.chars||src.rawText.length).toLocaleString("ko-KR")+'자. '+(src.publicRedacted?'개인 연락처만 가렸으며 그 외 내용은 보전했습니다.':'원문 텍스트의 내용은 재작성하지 않았습니다.')+'</p>'+(src.pdf?'<p>원본 PDF: '+E(src.pdf)+'</p>':'')+'</details></article></div>';
+ return '<div class="src-doc-layout"><aside class="src-doc-sidebar"><div class="src-doc-label">해당 주차의 자료 · '+sources.length+'개</div>'+sourceList(sources,s)+'<div class="src-doc-label" style="margin-top:20px">찾아보기</div><input class="src-search-field" data-src-search placeholder="원문에서 찾기" value="'+E(s.query)+'" aria-label="이 자료에서 검색"><div class="src-doc-label">'+(q?'검색 결과 ':'구간 / 페이지 ')+n+'개</div><select class="src-select" data-src-select aria-label="원문 페이지 또는 시간대">'+visible.map(z=>'<option value="'+z.i+'" '+(z.i===s.unit?'selected':'')+'>'+E(z.a.title)+'</option>').join("")+'</select><div class="src-unit-list">'+visible.map(z=>'<button class="src-unit '+(z.i===s.unit?"selected":"")+'" data-src-unit="'+z.i+'">'+E(z.a.title)+'</button>').join("")+'</div></aside><article class="src-document"><div class="src-doc-top"><div><div class="eyebrow">'+E(KINDS[k])+' · SOURCE '+E(src.id)+'</div><h2>'+E(src.title)+'</h2><p class="src-note">'+E(src.note)+'</p></div><div class="src-tools">'+pdfLink+'<button class="btn sm" data-src-action="raw">'+(s.raw?"읽기 모드":"원문 파일 형식 보기")+'</button><button class="btn sm" data-src-action="download">텍스트 저장</button></div></div>'+(s.raw?'<pre class="src-raw">'+E(src.rawText)+'</pre>':pageManifest(src)?pdfReading(src,visible,s,which):(!n?'<div class="src-public-blank">검색 결과가 없습니다.</div>':'<div class="src-pagination"><button class="btn sm" data-src-action="prev" '+(which<=0?"disabled":"")+'>← 이전</button><span>'+E(active.title)+' · '+(which+1)+' / '+n+'</span><button class="btn sm" data-src-action="next" '+(which>=n-1?"disabled":"")+'>다음 →</button></div>'+(imgOK?'<figure class="src-scan"><img src="'+E(imageData)+'" alt="발표자료 원본 '+active.page+'쪽" loading="lazy"><figcaption>원본 슬라이드 '+active.page+'쪽 · 아래 OCR 텍스트보다 이 이미지를 우선 확인</figcaption></figure>':"")+'<div class="src-text">'+readable(active.text)+'</div><div class="src-pagination"><button class="btn sm" data-src-action="prev" '+(which<=0?"disabled":"")+'>← 이전</button><span>'+E(active.title)+' · '+(which+1)+' / '+n+'</span><button class="btn sm" data-src-action="next" '+(which>=n-1?"disabled":"")+'>다음 →</button></div>'))+'<details class="src-provenance"><summary>자료 정보 / 출처 추적</summary><p>'+E(src.relative||src.file)+'</p><p>원본 SHA-256: <code>'+E(src.sha256||"")+'</code></p><p>추출본 '+Number(src.chars||src.rawText.length).toLocaleString("ko-KR")+'자. '+(src.publicRedacted?'개인 연락처만 가렸으며 그 외 내용은 보전했습니다.':'원문 텍스트의 내용은 재작성하지 않았습니다.')+'</p>'+(src.pdf?'<p>원본 PDF: '+E(src.pdf)+'</p>':'')+'</details></article></div>';
 }
 function weekView(w){
  const s=state(w),kind=s.kind;
@@ -185,6 +208,104 @@ function partialRender(w){
  const el=document.getElementById("srcReading");
  if(el)el.innerHTML=pack?privateReader(w,state(w).kind,state(w)):publicOutline(w,state(w).kind);
 }
+function syncSelectedUnit(w,index){
+ const s=state(w);
+ s.unit=index;
+ for(const el of document.querySelectorAll("[data-src-select],[data-pdf-goto]"))el.value=String(index);
+ for(const el of document.querySelectorAll("[data-src-unit]"))el.classList.toggle("selected",Number(el.dataset.srcUnit)===index);
+ const options=Array.from(document.querySelector("[data-pdf-goto]")?.options||[]);
+ const pos=options.findIndex(o=>Number(o.value)===index);
+ if(pos>=0){
+  document.querySelectorAll('.pdf-toolbar [data-src-action="prev"]').forEach(b=>b.disabled=pos===0);
+  document.querySelectorAll('.pdf-toolbar [data-src-action="next"]').forEach(b=>b.disabled=pos===options.length-1);
+ }
+}
+function jumpToUnit(w,index,scroll=true){
+ const s=state(w);
+ s.unit=index;s.raw=false;
+ const reader=document.querySelector(".pdf-reader");
+ const node=reader?.querySelector('[data-pdf-unit="'+index+'"]');
+ if(reader?.dataset.pdfMode==="all"&&node){
+   syncSelectedUnit(w,index);
+   if(scroll)node.scrollIntoView({block:"start",behavior:"instant"});
+ }else{
+   partialRender(w);
+   if(scroll&&document.querySelector(".pdf-reader"))document.querySelector(".pdf-reader").scrollIntoView({block:"start",behavior:"instant"});
+ }
+}
+let trackingFrame=0;
+function trackVisiblePage(){
+ if(trackingFrame)return;
+ trackingFrame=requestAnimationFrame(()=>{
+  trackingFrame=0;
+  const reader=document.querySelector('.pdf-reader[data-pdf-mode="all"]');
+  const w=getWeek();if(!reader||!w)return;
+  const first=reader.querySelector("[data-pdf-unit]");
+  const margin=first?parseFloat(getComputedStyle(first).scrollMarginTop)||0:0;
+  const edge=Math.max(margin+3,(reader.querySelector(".pdf-toolbar")?.getBoundingClientRect().bottom||135)+16);
+  const nodes=Array.from(reader.querySelectorAll("[data-pdf-unit]"));
+  if(!nodes.length||nodes[0].getBoundingClientRect().top>window.innerHeight-100)return;
+  const node=nodes.find(x=>x.getBoundingClientRect().bottom>edge)||nodes[nodes.length-1];
+  const index=Number(node.dataset.pdfUnit);
+  if(state(w).unit!==index)syncSelectedUnit(w,index);
+ });
+}
+window.addEventListener("scroll",trackVisiblePage,{passive:true});
+window.addEventListener("resize",trackVisiblePage);
+let zoomDialog=null,zoomSource=null,zoomPage=1,zoomFactor=1;
+function makeZoomDialog(){
+ if(zoomDialog)return zoomDialog;
+ zoomDialog=document.createElement("dialog");
+ zoomDialog.className="pdf-zoom-dialog";
+ zoomDialog.setAttribute("aria-label","PDF 페이지 확대");
+ zoomDialog.innerHTML='<div class="pdf-zoom-header"><div class="pdf-zoom-heading"><strong id="pdfZoomTitle"></strong><span id="pdfZoomCounter"></span></div><button type="button" class="btn sm" data-zoom-action="close" aria-label="확대 닫기">닫기 ×</button></div><div class="pdf-zoom-controls"><button type="button" class="btn sm" data-zoom-action="prev" aria-label="이전 페이지">←</button><button type="button" class="btn sm" data-zoom-action="next" aria-label="다음 페이지">→</button><div class="pdf-zoom-scale"><button type="button" class="btn sm" data-zoom-action="minus" aria-label="축소">−</button><button type="button" class="btn sm" data-zoom-action="fit">맞춤</button><button type="button" class="btn sm" data-zoom-action="plus" aria-label="확대">+</button><span id="pdfZoomPercent">100%</span></div><a id="pdfZoomOriginal" class="btn sm" target="_blank" rel="noopener">PDF ↗</a></div><div class="pdf-zoom-canvas" id="pdfZoomCanvas"><img id="pdfZoomImage" alt=""></div>';
+ document.body.appendChild(zoomDialog);
+ zoomDialog.addEventListener("close",()=>document.body.classList.remove("pdf-zoom-open"));
+ zoomDialog.addEventListener("click",e=>{
+  if(e.target===zoomDialog){zoomDialog.close();return;}
+  const button=e.target.closest("[data-zoom-action]");
+  if(!button)return;
+  const action=button.dataset.zoomAction;
+  if(action==="close"){zoomDialog.close();return;}
+  if(action==="prev"||action==="next"){
+   zoomPage=Math.max(1,Math.min(pageManifest(zoomSource).count,zoomPage+(action==="next"?1:-1)));
+   zoomFactor=1;drawZoom(true);
+  }else{
+   zoomFactor=action==="fit"?1:Math.max(.5,Math.min(4,zoomFactor+(action==="plus"?.5:-.5)));
+   drawZoom(false);
+  }
+ });
+ zoomDialog.addEventListener("keydown",e=>{
+  if(e.key==="ArrowLeft"||e.key==="ArrowRight"){
+   e.preventDefault();
+   zoomPage=Math.max(1,Math.min(pageManifest(zoomSource).count,zoomPage+(e.key==="ArrowRight"?1:-1)));
+   zoomFactor=1;drawZoom(true);
+  }
+ });
+ return zoomDialog;
+}
+function drawZoom(changePage){
+ const d=zoomDialog,m=pageManifest(zoomSource),image=d.querySelector("#pdfZoomImage");
+ d.querySelector("#pdfZoomTitle").textContent=zoomSource.title;
+ d.querySelector("#pdfZoomCounter").textContent=zoomPage+" / "+m.count+"쪽";
+ d.querySelector("#pdfZoomPercent").textContent=Math.round(zoomFactor*100)+"%";
+ d.querySelector('[data-zoom-action="prev"]').disabled=zoomPage===1;
+ d.querySelector('[data-zoom-action="next"]').disabled=zoomPage===m.count;
+ d.querySelector("#pdfZoomOriginal").href=publicPdfLink(zoomSource)+"#page="+zoomPage;
+ if(changePage||!image.getAttribute("src")){
+   image.src=pageURL(zoomSource,zoomPage);
+   image.alt=zoomSource.title+" · "+zoomPage+"쪽";
+   d.querySelector("#pdfZoomCanvas").scrollTo(0,0);
+ }
+ image.style.width=(zoomFactor*100)+"%";
+}
+function openZoom(src,page){
+ if(!pageManifest(src))return;
+ zoomSource=src;zoomPage=page;zoomFactor=1;
+ const d=makeZoomDialog();
+ if(!d.open){document.body.classList.add("pdf-zoom-open");d.showModal();}
+ drawZoom(true);
+}
 function download(src){
  const a=document.createElement("a");
  const url=URL.createObjectURL(new Blob([src.rawText],{type:"text/plain;charset=utf-8"}));
@@ -202,8 +323,8 @@ document.addEventListener("change",async e=>{
    pack=candidate;Object.keys(memory).forEach(k=>delete memory[k]);rerender({keepY:true});
   }catch(err){alert("원자료를 읽지 못했습니다. 01_원자료_개인학습팩.json 파일을 선택해 주세요. "+err.message);}
  }
- if(t.matches("[data-src-select]")){
-   const w=getWeek();if(!w)return;state(w).unit=Number(t.value);state(w).raw=false;partialRender(w);
+ if(t.matches("[data-src-select],[data-pdf-goto]")){
+   const w=getWeek();if(!w)return;jumpToUnit(w,Number(t.value));
  }
 });
 document.addEventListener("input",e=>{
@@ -214,6 +335,10 @@ document.addEventListener("input",e=>{
  if(again){again.focus({preventScroll:true});again.setSelectionRange(caret,caret);}
 });
 document.addEventListener("click",e=>{
+ const mode=e.target.closest("[data-pdf-view]");
+ if(mode){const w=getWeek();if(w){const s=state(w);s.view=mode.dataset.pdfView==="single"?"single":"all";s.raw=false;partialRender(w);}return;}
+ const expand=e.target.closest("[data-pdf-expand]");
+ if(expand){const w=getWeek();if(w){const s=state(w),src=privateSources(w,s.kind).find(x=>x.id===s.selected);if(src)openZoom(src,Number(expand.dataset.pdfExpand));}return;}
  const direct=e.target.closest("[data-src-direct]");
  if(direct){const x=pack?.sources.find(v=>v.id===direct.dataset.srcDirect);if(x){const a=state(x.week);Object.assign(a,{kind:x.kind,selected:x.id,query:"",unit:0,raw:false});}return;}
  const pdf=e.target.closest("[data-src-pdf]");
@@ -226,7 +351,7 @@ document.addEventListener("click",e=>{
  const s=state(w);
  if(target.dataset.srcKind){s.kind=target.dataset.srcKind;s.selected=null;s.query="";s.unit=0;s.raw=false;rerender({keepY:true});return;}
  if(target.dataset.srcDoc){s.selected=target.dataset.srcDoc;s.query="";s.unit=0;s.raw=false;partialRender(w);return;}
- if(target.dataset.srcUnit!==undefined){s.unit=Number(target.dataset.srcUnit);s.raw=false;partialRender(w);return;}
+ if(target.dataset.srcUnit!==undefined){jumpToUnit(w,Number(target.dataset.srcUnit));return;}
  const src=privateSources(w,s.kind).find(x=>x.id===s.selected);
  if(!src)return;
  const a=target.dataset.srcAction;
@@ -237,7 +362,7 @@ document.addEventListener("click",e=>{
   const q=s.query.trim().toLowerCase(),uu=units(src);
   const indices=uu.map((u,i)=>({u,i})).filter(o=>!q||o.u.text.toLowerCase().includes(q)||o.u.title.toLowerCase().includes(q)).map(o=>o.i);
   const ix=indices.indexOf(s.unit),next=ix+(a==="prev"?-1:1);
-  if(next>=0&&next<indices.length){s.unit=indices[next];s.raw=false;partialRender(w);}
+  if(next>=0&&next<indices.length){jumpToUnit(w,indices[next]);}
  }
 });
 window.SOURCE_READER={render};
