@@ -2,10 +2,10 @@
    No network requests, server persistence, or browser storage for imported source materials. */
 (function(){
 "use strict";
-const W=["01","09","10","11","12","13","14"];
+const W=["01","09","10","12","13","14"];
 const TITLES={
  "01":"역사연구 및 APA", "09":"직업의 역사 · 자격제도의 역사",
- "10":"산업인력개발 매체의 역사 · 이러닝의 역사", "11":"연구계획서 수정안 논의",
+ "10":"산업인력개발 매체의 역사 · 이러닝의 역사",
  "12":"CoP의 역사 · 기업 인재상의 역사", "13":"고교단계 직업교육 · 직업교육 관련 학술단체",
  "14":"외국 자격제도 · 외국 직업교육훈련의 역사"
 };
@@ -14,7 +14,6 @@ const CATALOG={
 "01":[["역사란 무엇인가?","역사연구 · p.2","사실로서의 역사 vs. 기록으로서의 역사 / 가치관의 반영"],["역사를 연구하는 목적은 무엇인가?","p.3","현재 이해·미래 전망·사고력·비판력"],["무엇의 역사를 분석할 것인가?","p.4","연구주제 선정과 자료획득 가능성"],["언제를 분석할 것인가?","p.5","결정적 사건·의미 있는 시대구분"],["어떤 자료를 분석할 것인가?","p.6","문헌·사람·사진·영상"],["어떻게 분석할 것인가?","p.7","사실 vs. 진실"],["어떻게 진실에 보다 다가갈 것인가?","p.10","원자료·다각적인 자료(Triangulation)·복수의 분석자·검증"]],
 "09":[["직업이란?","직업의 역사 · p.1","직분, 소명, 소득, 전문성"],["직업의 종류는?","p.1","직능수준·직능유형·매트릭스 분류"],["직업은 변화하는가?","p.1","탄생 → 성장 → 쇠퇴"],["직업 세계는 어떻게 변해왔는가?","p.1","제조업·서비스업, 직무 변화·융합·분화"],["자격제도란 무엇인가?","자격제도의 역사 · p.2","국가자격·민간자격, 지식·기술·태도"],["자격제도는 어떻게 변화되어 왔는가?","p.2","검정 주체, 등급·종목·입직/경력개발형, SC·NCS"],["생각해 볼 사항","p.2","국가간 상호 인정·학력자격/직업자격 연계·유효기간"]],
 "10":[["산업인력개발 매체란 무엇인가?","매체의 역사 · p.1","text, audio, visuals, video, manipulatives, people"],["산업인력개발과 관련된 매체는 어떻게 발전되어 왔는가?","p.1","시각교육 → 시청각교육 → 시청각커뮤니케이션 → 교수공학 → 교육공학"],["생각해볼 문제","p.1","효과·비용·접근성·소통"],["이러닝이란 무엇인가?","이러닝의 역사 · p.2","electronic, expanding opportunities, expanding experience"],["이러닝은 어떻게 발전되어 왔는가?","p.2","컴퓨터·온라인 강의·LMS·가상 환경·접근 도구"],["국내 산업인력개발에서 이러닝은 어떻게 발전되어 왔는가?","p.2","CD타이틀·동영상·LMS/LCMS·M-러닝"],["생각해 볼 문제","p.2","이러닝의 효과·자기주도성·학습양식·학습의 질"]],
-"11":[["연구계획서 논의 2: 수정안","수업계획서 / 2조 기록","연구문제·시대구분·자료 및 방법의 정합성"]],
 "12":[["CoP란 무엇인가?","CoP의 역사 · p.1","합치된 목적·상호 참여·공유된 레퍼토리"],["CoP에 대한 관심은 왜 증대되었는가?","p.1","변화·국제화·지식 변화 속도·지식 소유의 한계·공동체"],["CoP는 어떻게 발전되어 왔는가?","p.1","도제제도·조직학습·지식경영·CoP·CoI·OCoP/VCoP·NoP"],["인재란 무엇인가?","기업 인재상의 역사 · p.2","재주·talent·경쟁력·통찰력"],["인재상의 변화를 추론할 수 있는 방법은 무엇인가?","p.2","채용 방법·인사고과·HRD·CEO의 철학"],["국내 기업 인재상은 일반적으로 어떻게 변화해 왔는가?","p.2","인성 + 전문성 + 창의성 (+ Global)"]],
 "13":[["고등학교의 유형","고교단계 직업교육의 역사 · p.1","일반고·특수목적고·특성화고·자율고"],["특성화고등학교 명칭의 변화","p.1","상공학교·실업고·실업계고·특성화고·전문계고·마이스터고"],["특성화고등학교 교육의 변화 방향","p.1","학과: 세분 vs. 통합 / 학교: 다양 vs. 특화 / 교육과정: 이론 vs. 실습, 전문 vs. 보통"],["직업교육 관련 학술단체의 역사","p.2","학회 설립·학술지·개칭의 구분"]],
 "14":[["우리나라의 자격제도는 무엇을 벤치마킹하였을까?","외국 자격제도의 역사 · p.1","일본의 국가자격·공적자격·민간자격"],["외국 자격제도는 어떠한 양상으로 변화해 왔는가?","p.1","영국 자유시장 모형·프랑스 국가규제적 모형·독일 사회합의적 모형"],["생각해 볼 사항","p.1","정부 주도 vs. 산업계 주도 / EQF·RMQF"],["외국의 직업교육훈련은 어떠한 방향으로 변화하여 왔는가?","외국 직업교육훈련의 역사 · p.2","도제·학교 / 방법·장소·주체의 통합 / 특정 → 범용"],["외국 직업교육훈련의 일반적인 동향은 어떠한가?","p.2","종국교육·보통교육과 직업교육 연계·중등/고등 연계·성인 훈련"],["외국 직업교육훈련의 국가별 동향은 어떠한가?","p.2","미국·일본·독일·스웨덴"]]
@@ -23,7 +22,6 @@ const PRESENT={
 "01":[],
 "09":[["자격제도의 역사","최종 발표자료","한국 자격제도의 변천·운영 및 성과"],["직업의 역사","eTL 최종 수정본","직업의 개념·형성과 산업화·과업 변화"]],
 "10":[["산업교육매체의 변천과 활용","미국 산업안전교육 사례","매체와 교수학습의 관계"],["이러닝의 역사","수정 발표자료","이러닝의 개념과 전개"]],
-"11":[],
 "12":[["CoP의 역사","최종 수정본","CoP의 개념·이론·사례"],["인재상의 역사","최종 발표자료","기업·국가 인재상의 변천"]],
 "13":[["고교 직업교육의 역사","국내·외 사례","교육 제도·진로·학교와 기업"],["직업교육 관련 학술단체의 역사","발제자료","학문의 제도화·가로/세로 분화"]],
 "14":[["외국 자격제도의 역사","영국·프랑스·독일","NVQ·RQF / RNCP·VAE / BBiG·DQR"],["외국 직업교육훈련의 역사","호주·중국","학습기회·훈련주체·교육내용·ICC"]]
@@ -36,14 +34,15 @@ const summaryRoute=w=>w==="01"?"method":"week-"+w;
 function isValid(p){
  return !!p&&p.schema==="hrd-history-private-source-v1"&&Array.isArray(p.sources)&&p.sources.length<=100&&p.sources.every(x=>x&&W.includes(x.week)&&Object.hasOwn(KINDS,x.kind)&&typeof x.id==="string"&&typeof x.title==="string"&&typeof x.rawText==="string"&&x.rawText.length<2000000);
 }
-if(isValid(window.__PRIVATE_COURSE_PACK))pack=window.__PRIVATE_COURSE_PACK;
+function withoutExcludedWeek(p){return p&&Array.isArray(p.sources)?{...p,sources:p.sources.filter(x=>x?.week!=="11")}:p;}
+if(isValid(withoutExcludedWeek(window.__PRIVATE_COURSE_PACK)))pack=withoutExcludedWeek(window.__PRIVATE_COURSE_PACK);
 function getWeek(){
  const h=location.hash.replace(/^#/,"");
  return h.startsWith("source-")&&W.includes(h.slice(7))?h.slice(7):null;
 }
-function state(w){return memory[w]||(memory[w]={kind:w==="11"?"transcript":"professor",selected:null,query:"",unit:0,raw:false});}
+function state(w){return memory[w]||(memory[w]={kind:"professor",selected:null,query:"",unit:0,raw:false});}
 function privateSources(w,k){const rows=pack?pack.sources.filter(x=>x.week===w&&x.kind===k):[];return w==="14"&&k==="presentation"?rows.slice().sort((a,b)=>Number(b.id==="P14Q")-Number(a.id==="P14Q")):rows;}
-function topLinks(){return '<div class="src-week-strip">'+W.map(w=>'<a class="src-week '+(getWeek()===w?"selected":"")+'" href="#source-'+w+'"><strong>'+E(w)+'</strong><span>'+E(w==="01"?"역사연구":w==="11"?"연구논의":"주차")+'</span></a>').join("")+'</div>';}
+function topLinks(){return '<div class="src-week-strip">'+W.map(w=>'<a class="src-week '+(getWeek()===w?"selected":"")+'" href="#source-'+w+'"><strong>'+E(w)+'</strong><span>'+E(w==="01"?"역사연구":"주차")+'</span></a>').join("")+'</div>';}
 function topCard(){
  return '<section class="src-banner"><div><div class="eyebrow">SOURCE-FIRST READING / 2026</div><h2>원자료의 표현부터 읽기</h2><p>강의안의 질문과 용어, 발표의 순서, 전사의 화자·시간표시를 구분해 확인합니다. 통합 정리와 논술용 해석은 별도로 읽을 수 있습니다.</p></div><div class="src-pack-box"><div class="src-pack-status">'+(pack?'개인 원자료 팩 연결됨 · '+pack.sources.length+'개 자료':'개인 원자료 팩 미연결')+'</div><div class="src-pack-description">'+(pack?'현재 열람 중인 원자료는 서버로 전송하지 않습니다.':'공개 학습실에는 원문 전체가 없습니다. OneDrive의 개인 원자료 JSON을 불러오면 강의안·발표·전사를 읽을 수 있습니다.')+'</div><label class="btn '+(pack?'':'primary')+' src-import-btn"><input type="file" accept=".json,application/json" data-src-import> '+(pack?'다른 학습팩 불러오기':'개인 원자료 불러오기')+' ↗</label>'+(pack&&!window.__PRIVATE_COURSE_PACK?'<button class="src-unload" data-src-action="unload">원자료 연결 해제</button>':'')+'</div></section>';
 }
@@ -130,9 +129,9 @@ function publicOutline(w,k){
  let entries=k==="professor"?CATALOG[w]:k==="presentation"?PRESENT[w]:[];
  if(k==="summary")return '<div class="src-public-blank"><h3>기존 통합 정리 읽기</h3><p>정리된 서술과 논술용 연결은 원자료와 구분해 배치했습니다.</p><a class="btn primary" href="#'+summaryRoute(w)+'">통합 강의 정리 →</a></div>';
  if(k==="transcript"){
-  return '<div class="src-public-blank"><h3>개인 원자료 팩을 불러와 주세요</h3><p>실제 수업 전사 및 화자·시간표시는 공개 웹사이트에 게시하지 않습니다. 위의 개인 원자료 불러오기 버튼을 이용하세요.</p>'+(w==="14"?'<div class="notice">14주차 OBS의 전사 가능 구간은 01:01:13~01:47:10입니다. 초기 발표와 이후 질문·평가 발언 일부는 녹음 음량이 작아 확인되지 않았습니다.</div>':w==="11"?'<div class="notice">11주차 자료는 2조의 연구계획서 논의 기록이며 전체 수업의 교수 강의 전사는 아닙니다.</div>':'')+'</div>';
+  return '<div class="src-public-blank"><h3>개인 원자료 팩을 불러와 주세요</h3><p>실제 수업 전사 및 화자·시간표시는 공개 웹사이트에 게시하지 않습니다. 위의 개인 원자료 불러오기 버튼을 이용하세요.</p>'+(w==="14"?'<div class="notice">14주차 OBS의 전사 가능 구간은 01:01:13~01:47:10입니다. 초기 발표와 이후 질문·평가 발언 일부는 녹음 음량이 작아 확인되지 않았습니다.</div>':'')+'</div>';
  }
- if(!entries.length)return '<div class="src-public-blank"><h3>해당 주차의 독립 발표자료 없음</h3><p>11주차는 연구계획서 수정안 토론 주차입니다. 1주차는 오리엔테이션입니다.</p></div>';
+ if(!entries.length)return '<div class="src-public-blank"><h3>해당 주차의 독립 발표자료 없음</h3><p>1주차는 오리엔테이션입니다.</p></div>';
  return '<div class="src-outline-caption">'+(k==="professor"?"교수 강의안의 질문·핵심 용어 목차 (일부 발췌 및 정리)":"발표자료 제목과 주제 목차 (개인 원문 팩으로 전체 읽기)")+'</div>'+entries.map((a,i)=>'<div class="src-outline-row"><span class="src-outline-num">'+String(i+1).padStart(2,"0")+'</span><div><h3>'+E(a[0])+'</h3><small>'+E(a[1])+'</small><p>'+E(a[2])+'</p></div></div>').join("");
 }
 function privateReader(w,k,s){
@@ -188,7 +187,7 @@ document.addEventListener("change",async e=>{
   const f=t.files?.[0];if(!f)return;
   try{
    if(f.size>25000000)throw new Error("파일이 너무 큽니다.");
-   const candidate=JSON.parse(await f.text());
+   const candidate=withoutExcludedWeek(JSON.parse(await f.text()));
    if(!isValid(candidate))throw new Error("원자료 학습팩 형식이 아닙니다.");
    pack=candidate;Object.keys(memory).forEach(k=>delete memory[k]);rerender({keepY:true});
   }catch(err){alert("원자료를 읽지 못했습니다. 01_원자료_개인학습팩.json 파일을 선택해 주세요. "+err.message);}

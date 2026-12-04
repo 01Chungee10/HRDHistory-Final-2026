@@ -61,7 +61,7 @@ function home(){
    ["04","논술 작성","주장→근거→해석"],
    ["05","준거 점검","빠진 요구·과장 검토"]
  ].map(a=>'<div class="path-step"><span class="path-index">'+a[0]+'</span><strong>'+a[1]+'</strong><p>'+a[2]+'</p></div>').join("")+'</div>';
- html+=sectionTitle("주차별 강의","1주차 역사연구는 별도 필수 · 9~14주차 전 범위","sources");
+ html+=sectionTitle("주차별 강의","1주차 역사연구는 별도 필수 · 9·10·12~14주차","sources");
  html+='<div class="grid-three">'+C.weeks.map(renderWeekCard).join("")+'</div>';
  html+=sectionTitle("지금 할 학습","실제 시험 준비를 위한 권장 흐름");
  html+='<div class="grid-two"><div class="card"><div class="eyebrow">01 · HISTORICAL METHOD</div><h3>오리엔테이션 역사연구</h3><p>사실·기록·해석과 시대 구분, 원자료·삼각검증을 모든 논술의 공통 판단기준으로 익힙니다.</p><div class="card-footer"><small>'+(state.done.method?"✓ 학습 완료":"필수 학습")+'</small>'+link("source-01","역사연구 원자료 →","btn light sm")+'</div></div><div class="card"><div class="eyebrow">02 · ESSAY PRACTICE</div><h3>50점 통합논술 6문항</h3><p>문제의 요구·역사적 맥락·비교 기준·자료의 한계를 먼저 확인하고 답안을 직접 써봅니다.</p><div class="card-footer"><small>학습용 예상문항 · 실제 출제 아님</small>'+link("essays","논술 연습 →","btn light sm")+'</div></div></div>';
@@ -108,7 +108,7 @@ function readerView(isMethod,w){
  return html;
 }
 function weeksIndex(){
- let html=pageHead("LECTURE ARCHIVE / 9—14 WEEKS","주차별 강의","중간고사 이후 범위를 순서대로 읽고, 역사적 개념과 사례를 자신의 말로 설명합니다.");
+ let html=pageHead("LECTURE ARCHIVE / 9 · 10 · 12–14","주차별 강의","중간고사 이후 범위를 순서대로 읽고, 역사적 개념과 사례를 자신의 말로 설명합니다.");
  html+='<div class="notice"><strong>별도 필수 · 오리엔테이션의 역사연구</strong><br>사건·기록·해석, 시대구분, 원자료와 다각적 검증은 후반부 모든 주제에 적용하는 공통 관점입니다. '+link("source-01","역사연구 원자료 바로가기 ↗","")+'</div>';
  html+='<div class="grid-three">'+C.weeks.map(renderWeekCard).join("")+'</div>';
  html+=sectionTitle("어떻게 공부해야 하나","주차 암기 → 개념 확인 → 주제 연결 → 직접 쓰기");
@@ -178,6 +178,7 @@ function render(){
  try{
    if(route==="home")root.innerHTML=home();
    else if(route==="method")root.innerHTML=readerView(true);
+   else if(route==="week-11" || route==="source-11")root.innerHTML=window.SOURCE_READER.render("sources");
    else if(route==="sources" || route.startsWith("source-"))root.innerHTML=window.SOURCE_READER.render(route);
    else if(route==="weeks")root.innerHTML=weeksIndex();
    else if(route.startsWith("week-") && week(route.slice(5)))root.innerHTML=readerView(false,week(route.slice(5)));
