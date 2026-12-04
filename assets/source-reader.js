@@ -44,10 +44,15 @@ function state(w){return memory[w]||(memory[w]={kind:"professor",selected:null,q
 function privateSources(w,k){const rows=pack?pack.sources.filter(x=>x.week===w&&x.kind===k):[];return w==="14"&&k==="presentation"?rows.slice().sort((a,b)=>Number(b.id==="P14Q")-Number(a.id==="P14Q")):rows;}
 function topLinks(){return '<div class="src-week-strip">'+W.map(w=>'<a class="src-week '+(getWeek()===w?"selected":"")+'" href="#source-'+w+'"><strong>'+E(w)+'</strong><span>'+E(w==="01"?"역사연구":"주차")+'</span></a>').join("")+'</div>';}
 function topCard(){
+ if(window.__PRIVATE_COURSE_PACK&&pack)return '<section class="src-banner"><div><div class="eyebrow">SOURCE-FIRST READING / PRIVATE</div><h2>교수 강의안 · 발표자료 · 수업 전사</h2><p>원자료를 그대로 읽고, 통합 정리와 논술용 해설을 별도로 확인합니다.</p></div><div class="src-pack-box"><div class="src-pack-status">원자료 '+pack.sources.length+'개 자동 연결 · PDF '+pack.sources.filter(x=>x.pdf).length+'개</div><div class="src-pack-description">별도 파일 선택 없이 열람합니다. 원자료는 개인용 파일에 포함되어 있으며 원본 PDF는 직접 연결됩니다.</div></div></section>';
  return '<section class="src-banner"><div><div class="eyebrow">SOURCE-FIRST READING / 2026</div><h2>원자료의 표현부터 읽기</h2><p>강의안의 질문과 용어, 발표의 순서, 전사의 화자·시간표시를 구분해 확인합니다. 통합 정리와 논술용 해석은 별도로 읽을 수 있습니다.</p></div><div class="src-pack-box"><div class="src-pack-status">'+(pack?'개인 원자료 팩 연결됨 · '+pack.sources.length+'개 자료':'개인 원자료 팩 미연결')+'</div><div class="src-pack-description">'+(pack?'현재 열람 중인 원자료는 서버로 전송하지 않습니다.':'공개 학습실에는 원문 전체가 없습니다. OneDrive의 개인 원자료 JSON을 불러오면 강의안·발표·전사를 읽을 수 있습니다.')+'</div><label class="btn '+(pack?'':'primary')+' src-import-btn"><input type="file" accept=".json,application/json" data-src-import> '+(pack?'다른 학습팩 불러오기':'개인 원자료 불러오기')+' ↗</label>'+(pack&&!window.__PRIVATE_COURSE_PACK?'<button class="src-unload" data-src-action="unload">원자료 연결 해제</button>':'')+'</div></section>';
 }
+function directList(){
+ if(!pack)return "";
+ return '<section class="src-all-list"><div class="label-line"><h2>전체 원자료</h2><small>'+pack.sources.length+'개 자료 · 주차별 직접 열람</small></div>'+W.map(w=>'<div class="src-all-week"><h3>'+Number(w)+'주차 · '+E(TITLES[w])+'</h3>'+pack.sources.filter(x=>x.week===w).map(x=>'<div class="src-all-row"><a href="#source-'+w+'" data-src-direct="'+E(x.id)+'"><span class="src-kind-label">'+E(KINDS[x.kind])+'</span><strong>'+E(x.title)+'</strong></a>'+(window.LOCAL_PDF_ACCESS&&x.localPdf?'<button class="btn sm" data-src-pdf="'+E(x.id)+'">원본 PDF ↗</button>':location.protocol==="file:"&&x.pdfRelative&&/^(\.\.\/)+[A-Za-z0-9%_./\-]+$/.test(x.pdfRelative)?'<a class="btn sm src-direct-pdf" href="'+E(x.pdfRelative)+'" target="_blank" rel="noopener">원본 PDF ↗</a>':"")+'</div>').join("")+'</div>').join("")+'</section>';
+}
 function idx(){
- return '<div class="page-header"><div><div class="eyebrow">COURSE ARCHIVE</div><h1>원자료 학습실</h1><p>교수 강의안 → 발표자료 → 수업 전사 → 통합 정리의 순서로 비교해 읽습니다.</p></div></div>'+topCard()+topLinks()+'<div class="src-catalog">'+W.map(w=>'<a href="#source-'+w+'" class="src-catalog-card"><span class="number-tag">WEEK '+w+'</span><h3>'+E(TITLES[w])+'</h3><p>'+E(CATALOG[w][0][0])+'</p><span class="src-catalog-meta">'+(pack?pack.sources.filter(x=>x.week===w).length+'개 개인 자료':'교수 강의안의 질문·핵심 용어')+' · 학습 →</span></a>').join("")+'</div><p class="source-note">원자료 팩: OneDrive의 [2026-2] 산업인력개발사/기말고사/00_원자료학습실/01_원자료_개인학습팩.json. 가져온 자료는 현재 브라우저 탭의 메모리에서만 읽으며 새로고침하면 연결이 해제됩니다. 개인용 HTML은 파일에 자료가 내장되어 있습니다.</p>';
+ return '<div class="page-header"><div><div class="eyebrow">COURSE ARCHIVE</div><h1>원자료 학습실</h1><p>교수 강의안 → 발표자료 → 수업 전사 → 통합 정리의 순서로 비교해 읽습니다.</p></div></div>'+topCard()+topLinks()+'<div class="src-catalog">'+W.map(w=>'<a href="#source-'+w+'" class="src-catalog-card"><span class="number-tag">WEEK '+w+'</span><h3>'+E(TITLES[w])+'</h3><p>'+E(CATALOG[w][0][0])+'</p><span class="src-catalog-meta">'+(pack?pack.sources.filter(x=>x.week===w).length+'개 개인 자료':'교수 강의안의 질문·핵심 용어')+' · 학습 →</span></a>').join("")+'</div>'+directList()+(window.LOCAL_PDF_ACCESS?'<p class="source-note">개인 학습용 원자료입니다. 본 파일을 외부에 배포하지 마세요.</p>':'<p class="source-note">원자료 팩: OneDrive의 [2026-2] 산업인력개발사/기말고사/00_원자료학습실/01_원자료_개인학습팩.json. 가져온 자료는 현재 브라우저 탭의 메모리에서만 읽으며 새로고침하면 연결이 해제됩니다. 개인용 HTML은 파일에 자료가 내장되어 있습니다.</p>');
 }
 function mdUnits(src){
  const original=src.rawText;
@@ -148,7 +153,7 @@ function privateReader(w,k,s){
  const imageData=src.images&&active&&src.images[String(active.page)];
  const imgOK=typeof imageData==="string"&&/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(imageData);
  const offline=location.protocol==="file:";
- const pdfLink=offline&&src.pdfRelative&&/^(\.\.\/)+[A-Za-z0-9%_./\-]+$/.test(src.pdfRelative)?'<a class="btn sm" href="'+E(src.pdfRelative)+'" target="_blank" rel="noopener">원본 PDF ↗</a>':"";
+ const pdfLink=window.LOCAL_PDF_ACCESS&&src.localPdf?'<button class="btn sm primary" data-src-action="open-pdf">원본 PDF 열기 ↗</button>':offline&&src.pdfRelative&&/^(\.\.\/)+[A-Za-z0-9%_./\-]+$/.test(src.pdfRelative)?'<a class="btn sm" href="'+E(src.pdfRelative)+'" target="_blank" rel="noopener">원본 PDF ↗</a>':"";
  return '<div class="src-doc-layout"><aside class="src-doc-sidebar"><div class="src-doc-label">해당 주차의 자료 · '+sources.length+'개</div>'+sourceList(sources,s)+'<div class="src-doc-label" style="margin-top:20px">찾아보기</div><input class="src-search-field" data-src-search placeholder="원문에서 찾기" value="'+E(s.query)+'" aria-label="이 자료에서 검색"><div class="src-doc-label">'+(q?'검색 결과 ':'구간 / 페이지 ')+n+'개</div><select class="src-select" data-src-select aria-label="원문 페이지 또는 시간대">'+visible.map(z=>'<option value="'+z.i+'" '+(z.i===s.unit?'selected':'')+'>'+E(z.a.title)+'</option>').join("")+'</select><div class="src-unit-list">'+visible.map(z=>'<button class="src-unit '+(z.i===s.unit?"selected":"")+'" data-src-unit="'+z.i+'">'+E(z.a.title)+'</button>').join("")+'</div></aside><article class="src-document"><div class="src-doc-top"><div><div class="eyebrow">'+E(KINDS[k])+' · SOURCE '+E(src.id)+'</div><h2>'+E(src.title)+'</h2><p class="src-note">'+E(src.note)+'</p></div><div class="src-tools">'+pdfLink+'<button class="btn sm" data-src-action="raw">'+(s.raw?"읽기 모드":"원문 파일 형식 보기")+'</button><button class="btn sm" data-src-action="download">텍스트 저장</button></div></div>'+(s.raw?'<pre class="src-raw">'+E(src.rawText)+'</pre>':(!n?'<div class="src-public-blank">검색 결과가 없습니다.</div>':'<div class="src-pagination"><button class="btn sm" data-src-action="prev" '+(which<=0?"disabled":"")+'>← 이전</button><span>'+E(active.title)+' · '+(which+1)+' / '+n+'</span><button class="btn sm" data-src-action="next" '+(which>=n-1?"disabled":"")+'>다음 →</button></div>'+(imgOK?'<figure class="src-scan"><img src="'+E(imageData)+'" alt="발표자료 원본 '+active.page+'쪽" loading="lazy"><figcaption>원본 슬라이드 '+active.page+'쪽 · 아래 OCR 텍스트보다 이 이미지를 우선 확인</figcaption></figure>':"")+'<div class="src-text">'+readable(active.text)+'</div><div class="src-pagination"><button class="btn sm" data-src-action="prev" '+(which<=0?"disabled":"")+'>← 이전</button><span>'+E(active.title)+' · '+(which+1)+' / '+n+'</span><button class="btn sm" data-src-action="next" '+(which>=n-1?"disabled":"")+'>다음 →</button></div>'))+'<details class="src-provenance"><summary>자료 정보 / 출처 추적</summary><p>'+E(src.relative||src.file)+'</p><p>원본 SHA-256: <code>'+E(src.sha256||"")+'</code></p><p>추출본 '+Number(src.chars||src.rawText.length).toLocaleString("ko-KR")+'자. 원문 텍스트의 내용은 재작성하지 않았습니다.</p>'+(src.pdf?'<p>원본 PDF: '+E(src.pdf)+'</p>':'')+'</details></article></div>';
 }
 function weekView(w){
@@ -204,6 +209,10 @@ document.addEventListener("input",e=>{
  if(again){again.focus({preventScroll:true});again.setSelectionRange(caret,caret);}
 });
 document.addEventListener("click",e=>{
+ const direct=e.target.closest("[data-src-direct]");
+ if(direct){const x=pack?.sources.find(v=>v.id===direct.dataset.srcDirect);if(x){const a=state(x.week);Object.assign(a,{kind:x.kind,selected:x.id,query:"",unit:0,raw:false});}return;}
+ const pdf=e.target.closest("[data-src-pdf]");
+ if(pdf){const x=pack?.sources.find(v=>v.id===pdf.dataset.srcPdf);if(x)window.LOCAL_PDF_ACCESS?.open(x);return;}
  const target=e.target.closest("[data-src-kind],[data-src-doc],[data-src-unit],[data-src-action]");
  if(!target)return;
  const w=getWeek();
@@ -216,6 +225,7 @@ document.addEventListener("click",e=>{
  const src=privateSources(w,s.kind).find(x=>x.id===s.selected);
  if(!src)return;
  const a=target.dataset.srcAction;
+ if(a==="open-pdf"){window.LOCAL_PDF_ACCESS?.open(src);return;}
  if(a==="raw"){s.raw=!s.raw;partialRender(w);return;}
  if(a==="download"){download(src);return;}
  if(a==="prev"||a==="next"){
