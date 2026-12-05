@@ -151,7 +151,7 @@ function guideMap(q){
  return '<section class="lecture-guide-map"><h3>교수 강의안 중심의 답안 구성</h3><p class="guide-map-note">강의안 질문·항목의 띄어쓰기를 정리하고 일부를 묶었습니다. 발표 사례는 강의안의 개념과 역사적 관계를 설명하는 근거로 활용합니다.</p>'+q.guideMap.map((x,i)=>'<div class="guide-map-row"><div class="guide-map-main"><div class="guide-map-caption"><span>교수 강의안</span>'+pageAnchor(x.id,x.page,Number(x.id.slice(1))+'주차 · '+x.page+'쪽')+'</div><strong>'+E(x.guide)+'</strong><p>'+E(x.focus)+'</p></div><div class="guide-map-example"><div class="guide-map-caption"><span>발표자료 활용</span>'+pageAnchor(x.caseId,x.casePage,'사례 '+x.casePage+'쪽')+'</div><p>'+E(x.evidence)+'</p><span class="guide-map-paragraph">답안 '+E(x.paragraph)+'</span></div></div>').join("")+'</section>';
 }
 function printLinks(){
- return '<div class="writing-footer print-pdfs"><a class="btn sm" href="./data/print/lecture-guide-essays-revised-20261205.pdf" target="_blank" rel="noopener">바탕체 PDF · 8쪽 ↗</a><a class="btn sm" href="./data/print/lecture-guide-essays-2up-revised-20261205.pdf" target="_blank" rel="noopener">2쪽 모아찍기 · 4장 ↗</a></div>';
+ return '<div class="writing-footer print-pdfs"><a class="btn sm" href="./data/print/lecture-guide-essays-final-20261206.pdf" target="_blank" rel="noopener">바탕체 PDF · 8쪽 ↗</a><a class="btn sm" href="./data/print/lecture-guide-essays-2up-final-20261206.pdf" target="_blank" rel="noopener">2쪽 모아찍기 · 4장 ↗</a></div>';
 }
 function modelBody(q,index,includeQuestion){
  const m=model(q);if(!m)return "";
