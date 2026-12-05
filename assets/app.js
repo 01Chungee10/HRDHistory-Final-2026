@@ -64,7 +64,7 @@ function home(){
  html+=sectionTitle("주차별 강의","1주차 역사연구는 별도 필수 · 9·10·12~14주차","sources");
  html+='<div class="grid-three">'+C.weeks.map(renderWeekCard).join("")+'</div>';
  html+=sectionTitle("지금 할 학습","실제 시험 준비를 위한 권장 흐름");
- html+='<div class="grid-two"><div class="card"><div class="eyebrow">01 · HISTORICAL METHOD</div><h3>오리엔테이션 역사연구</h3><p>사실·기록·해석과 시대 구분, 원자료·삼각검증을 모든 논술의 공통 판단기준으로 익힙니다.</p><div class="card-footer"><small>'+(state.done.method?"✓ 학습 완료":"필수 학습")+'</small>'+link("source-01","역사연구 원자료 →","btn light sm")+'</div></div><div class="card"><div class="eyebrow">02 · ESSAY PRACTICE</div><h3>50점 통합논술 6문항</h3><p>문제의 요구·역사적 맥락·비교 기준·자료의 한계를 먼저 확인하고 답안을 직접 써봅니다.</p><div class="card-footer"><small>학습용 예상문항 · 실제 출제 아님</small>'+link("essays","논술 연습 →","btn light sm")+'</div></div></div>';
+ html+='<div class="grid-two"><div class="card"><div class="eyebrow">01 · HISTORICAL METHOD</div><h3>오리엔테이션 역사연구</h3><p>사실·기록·해석과 시대 구분, 원자료·삼각검증을 모든 논술의 공통 판단기준으로 익힙니다.</p><div class="card-footer"><small>'+(state.done.method?"✓ 학습 완료":"필수 학습")+'</small>'+link("source-01","역사연구 원자료 →","btn light sm")+'</div></div><div class="card"><div class="eyebrow">02 · ESSAY PRACTICE</div><h3>50점 포괄형 논술 4문항</h3><p>문제의 요구·역사적 맥락·비교 기준·자료의 한계를 먼저 확인하고 답안을 직접 써봅니다.</p><div class="card-footer"><small>학습용 예상문항 · 실제 출제 아님</small>'+link("essays","논술 연습 →","btn light sm")+'</div></div></div>';
  html+=sectionTitle("7일 학습 루틴","매일 한 가지 학습 완료");
  html+='<div class="card">'+C.plan.map((d,i)=>'<label class="day-row"><span class="day-num">'+E(d.date)+'</span><span><h4>'+E(d.title)+'</h4><p>'+E(d.desc)+'</p></span><input class="done-checkbox" type="checkbox" data-day="'+i+'" '+(state.days[i]?"checked":"")+' aria-label="'+E(d.date+" 학습 완료")+'"></label>').join("")+'</div>';
  html+='<p class="source-note"><span class="symbol">ⓘ</span><span>학습진도와 논술 초안은 이 기기의 브라우저에만 저장됩니다. 다른 기기나 브라우저에는 자동으로 동기화되지 않습니다. 중요 답안은 내보내기로 보관하세요.</span></p>';
@@ -124,7 +124,13 @@ function connections(){
  html+='<div class="writing-footer">'+link("essays","이 연결로 논술 연습하기 →","btn primary")+'</div>';
  return html;
 }
-function findEssay(id){return C.essays.find(q=>q.id===id)||(C.foundationEssays||[]).find(q=>q.id===id);}
+function essayGroup(q){return [C.essays,C.historicalEssays||[],C.foundationEssays||[]].find(g=>g.includes(q))||C.essays;}
+function essayGroupRoute(q){return C.essays.includes(q)?"model-answers":(C.historicalEssays||[]).includes(q)?"historical-answers":"foundation-answers";}
+function findEssay(id){return [...C.essays,...(C.historicalEssays||[]),...(C.foundationEssays||[])].find(q=>q.id===id);}
+function handwritingChars(text){return Array.from(String(text).replace(/\s/g,"")).length;}
+function isPrimary(q){return C.essays.includes(q);}
+function writingPace(){const p=C.writingPlan;return '<div class="essay-pace"><strong>실전 답안 분량 · 공백 제외 2,300~2,800자</strong><p>60분 중 본문 작성 45분. 계획 기준 순수 필기속도 분당 '+p.nominalCharsPerMin+'자에서 논술 작성효율 65~80%를 가정했습니다. 모범답안은 약 2,500자(공백 제외)로 맞췄습니다. 실제 작성속도는 논술 연습으로 다시 확인하세요.</p></div>';}
+function draftCountText(value,q){return handwritingChars(value).toLocaleString("ko-KR")+'자 (공백 제외) · '+String(value).length.toLocaleString("ko-KR")+'자 (포함)'+(q&&isPrimary(q)?' · 목표 2,300~2,800자':'')+' · 브라우저에 자동 저장';}
 function model(q){return window.ESSAY_MODELS?.[q.id];}
 function essayMinutes(){
  const parts=[["5분","문제·준거 파악"],["5분","논지·문단 구성"],["45분","답안 작성"],["5분","검토"]];
@@ -138,14 +144,17 @@ function sourceAnchor(src){
 function modelBody(q,index,includeQuestion){
  const m=model(q);if(!m)return "";
  const chars=m.paragraphs.join("\n\n").length;
+ const handwritten=handwritingChars(m.paragraphs.join("\n\n"));
+ const total=String(essayGroup(q).length).padStart(2,"0");
  const rubric=q.rubric.map(r=>'<tr><td>'+E(r[0])+'</td><td>'+E(r[2])+'</td><td>'+r[1]+'</td></tr>').join("");
- return '<article id="model-'+E(q.id)+'" class="card essay-model"><header class="essay-model-head"><div class="eyebrow">MODEL ANSWER · '+String(index+1).padStart(2,"0")+' / 06</div><h2>'+E(q.title)+'</h2><div class="essay-model-meta"><span>연습용 50점</span><span>60분</span><span>'+m.paragraphs.length+'문단 · '+chars.toLocaleString("ko-KR")+'자</span></div></header>'+(includeQuestion?'<section class="model-prompt"><h3>예상문제</h3><p>'+E(q.prompt)+'</p><h3>연습용 평가준거</h3><div class="model-rubric-wrap"><table class="rubric model-rubric"><thead><tr><th>평가기준</th><th>충족 조건</th><th>배점</th></tr></thead><tbody>'+rubric+'</tbody></table></div></section>':"")+'<div class="essay-thesis"><strong>핵심 논지</strong><p>'+E(m.thesis)+'</p></div><div class="essay-model-text"><h3>완성형 모범답안</h3>'+m.paragraphs.map((p,i)=>'<p data-model-paragraph="'+(i+1)+'">'+E(p)+'</p>').join("")+'</div><div class="essay-model-sources"><h3>강의자료 및 근거 연결</h3>'+m.sources.map(sourceAnchor).join("")+'</div><div class="writing-footer"><small class="subtle">연습용 모범답안 · 교수님의 공식 정답이 아님</small>'+(includeQuestion?link("essay-"+q.id,"60분 직접 작성 →","btn primary sm"):link("model-answers","6문항 모범답안 모아보기 →","btn sm"))+'</div></article>';
+ return '<article id="model-'+E(q.id)+'" class="card essay-model"><header class="essay-model-head"><div class="eyebrow">MODEL ANSWER · '+String(index+1).padStart(2,"0")+' / '+total+'</div><h2>'+E(q.title)+'</h2><div class="essay-model-meta"><span>연습용 50점</span><span>60분</span><span>'+m.paragraphs.length+'문단</span><span>공백 제외 '+handwritten.toLocaleString("ko-KR")+'자 · 포함 '+chars.toLocaleString("ko-KR")+'자</span>'+(isPrimary(q)?'<span>45분 작성 목표: 분당 '+Math.ceil(handwritten/45)+'자</span>':'')+'</div></header>'+(includeQuestion?'<section class="model-prompt"><h3>예상문제</h3><p>'+E(q.prompt)+'</p><h3>연습용 평가준거</h3><div class="model-rubric-wrap"><table class="rubric model-rubric"><thead><tr><th>평가기준</th><th>충족 조건</th><th>배점</th></tr></thead><tbody>'+rubric+'</tbody></table></div></section>':"")+'<div class="essay-thesis"><strong>핵심 논지</strong><p>'+E(m.thesis)+'</p></div><div class="essay-model-text"><h3>완성형 모범답안</h3>'+m.paragraphs.map((p,i)=>'<p data-model-paragraph="'+(i+1)+'">'+E(p)+'</p>').join("")+'</div><div class="essay-model-sources"><h3>강의자료 및 근거 연결</h3>'+m.sources.map(sourceAnchor).join("")+'</div><div class="writing-footer"><small class="subtle">연습용 모범답안 · 교수님의 공식 정답이 아님</small>'+(includeQuestion?link("essay-"+q.id,"60분 직접 작성 →","btn primary sm"):link(essayGroupRoute(q),essayGroup(q).length+"문항 모범답안 모아보기 →","btn sm"))+'</div></article>';
 }
-function modelAnswers(foundation=false){
- const questions=foundation?(C.foundationEssays||[]):C.essays;
- let html=pageHead(foundation?"FOUNDATION PRACTICE":"HISTORICAL INQUIRY / SIX 60-MINUTE ESSAYS",foundation?"기초형 논술·모범답안 6편":"역사적 의문을 중심으로 한 예상문제 6편",foundation?"기존 주제별 통합문항입니다. 주 학습용 심화문항은 역사적 의문에서 출발합니다.":"문항당 50점·60분. 하나의 의문에서 출발해 개념의 관계, 역사적 원인과 목적, 자료의 의미, 현재와 미래를 논증합니다.");
- html+='<div class="writing-footer">'+(foundation?link("model-answers","새 역사적 탐구형 6문항 →","btn primary"):link("foundation-answers","기존 기초형 6문항 보기","btn sm"))+'</div>';
- html+='<div class="notice"><strong>실전 연습시간: 문항당 60분</strong><br>아래 문제와 평가준거, 모범답안은 학습용입니다. 실제 시험에서 제시되는 질문과 준거를 먼저 확인하고 답안의 논리와 사례를 조정하세요. 11주차는 제외했습니다.</div>'+essayMinutes();
+function modelAnswers(set="primary"){
+ const primary=set==="primary",foundation=set==="foundation";
+ const questions=primary?C.essays:foundation?(C.foundationEssays||[]):(C.historicalEssays||[]);
+ let html=pageHead(primary?"COMPREHENSIVE FINAL / FOUR ESSAYS":foundation?"FOUNDATION PRACTICE":"HISTORICAL INQUIRY PRACTICE",primary?"포괄형 예상문제·모범답안 4편":foundation?"기초형 논술·모범답안 6편":"이전 역사적 탐구형 6문항",primary?"실제 2문항 출제에 대비한 네 가지 상위 논제. 문항당 50점·60분, 공백 제외 약 2,500자의 완성형 답안입니다.":"이전 학습용 문제 세트입니다. 기본 학습은 포괄형 4문항으로 진행합니다.");
+ html+='<div class="writing-footer">'+(primary?link("historical-answers","이전 탐구형 6문항","btn sm")+link("foundation-answers","이전 기초형 6문항","btn sm"):link("model-answers","포괄형 4문항으로 돌아가기 →","btn primary"))+'</div>';
+ html+='<div class="notice"><strong>실전 연습시간: 문항당 60분</strong><br>아래 문제와 평가준거, 모범답안은 학습용입니다. 실제 시험에서 제시되는 질문과 준거를 먼저 확인하고 답안의 논리와 사례를 조정하세요. 11주차는 제외했습니다.</div>'+essayMinutes()+(primary?writingPace():'');
  html+='<nav class="model-quick" aria-label="문항 빠른 이동">'+questions.map((q,i)=>'<button class="btn sm" data-model-jump="'+E(q.id)+'">'+(i+1)+'. '+E(q.title)+'</button>').join("")+'</nav>';
  html+='<div class="model-answer-list">'+questions.map((q,i)=>modelBody(q,i,true)).join("")+'</div>';
  return html;
@@ -153,26 +162,26 @@ function modelAnswers(foundation=false){
 function essayCard(q,index){
  const draft=state.drafts[q.id]||"";
  const hasDraft=draft.trim().length>20;
- return '<a href="#essay-'+q.id+'" class="card interactive"><div class="card-footer" style="border:0;margin:0;padding:0 0 14px"><span class="number-tag">ESSAY '+String(index+1).padStart(2,"0")+'</span><span class="tag green">50점 · 60분</span></div><h3>'+E(q.title)+'</h3><p>'+E(q.short)+'</p><div class="tag-row">'+q.weeks.map(w=>'<span class="tag">'+E(w)+'주차</span>').join("")+'</div><div class="card-footer"><small>'+(hasDraft?"초안 작성 중 · "+draft.length.toLocaleString()+"자":"모범답안 7문단")+'</small><span class="number-tag">WRITE ↗</span></div></a>';
+ return '<a href="#essay-'+q.id+'" class="card interactive"><div class="card-footer" style="border:0;margin:0;padding:0 0 14px"><span class="number-tag">ESSAY '+String(index+1).padStart(2,"0")+'</span><span class="tag green">50점 · 60분</span></div><h3>'+E(q.title)+'</h3><p>'+E(q.short)+'</p><div class="tag-row">'+q.weeks.map(w=>'<span class="tag">'+E(w)+'주차</span>').join("")+'</div><div class="card-footer"><small>'+(hasDraft?"초안 작성 중 · "+draft.length.toLocaleString()+"자":"모범답안 "+(model(q)?.paragraphs.length||0)+"문단")+'</small><span class="number-tag">WRITE ↗</span></div></a>';
 }
 function essays(){
- let html=pageHead("ESSAY STUDIO / 2 × 50 POINTS","논술 실전 연습실","기말고사는 두 개의 논술 문항이 출제됩니다. 아래 여섯 문항은 실제 출제문제가 아닌 학습용 모의문항입니다. 문항별 60분, 역사적 의문을 중심으로 재설계한 여섯 문항과 완성형 답안을 제공합니다.");
+ let html=pageHead("ESSAY STUDIO / 2 × 50 POINTS","논술 실전 연습실","기말고사 두 개의 논술 문항에 대비한 포괄형 예상문제 4개입니다. 문항당 60분, 완성형 모범답안과 평가준거를 제공합니다.");
  html+='<div class="notice"><strong>시험문제에는 평가준거가 제시될 예정입니다.</strong><br>실제 시험에서는 제시된 준거를 읽고 문단에 대응시키세요. 여기의 항목별 50점 배점은 답안 연습을 위한 임의 준거이며 교수님 공식 배점이 아닙니다.</div>';
- html+=essayMinutes()+'<div class="writing-footer">'+link("model-answers","새 예상문제·완성형 모범답안 6편 ↗","btn primary")+link("foundation-answers","기존 기초형 문제 보기","btn sm")+'</div><div class="grid-three">'+C.essays.map(essayCard).join("")+'</div>';
+ html+=essayMinutes()+writingPace()+'<div class="writing-footer">'+link("model-answers","포괄형 예상문제·모범답안 4편 ↗","btn primary")+link("historical-answers","이전 탐구형 문제","btn sm")+link("foundation-answers","이전 기초형 문제","btn sm")+'</div><div class="grid-two">'+C.essays.map(essayCard).join("")+'</div>';
  html+=sectionTitle("50점 논술 답안의 기본 구조");
  html+='<div class="path">'+[["01","의문 파악","무엇이 설명되어야 하는가"],["02","개념과 기준","어떤 관점에서 볼 것인가"],["03","역사적 설명","왜 나타났고 어떻게 연결되는가"],["04","근거 검토","자료로 어디까지 말할 수 있는가"],["05","결론","현재 이해·미래 전망"]].map(a=>'<div class="path-step"><span class="path-index">'+a[0]+'</span><strong>'+a[1]+'</strong><p>'+a[2]+'</p></div>').join("")+'</div>';
  html+='<div class="notice"><strong>저장 안내</strong><br>작성한 답안은 이 브라우저의 로컬 저장공간에만 저장됩니다. 개인정보 보호를 위해 서버 전송과 AI 자동 채점은 수행하지 않습니다. 완성한 답안은 “MD 내보내기”로 파일을 저장하세요.</div>';
  return html;
 }
 function essayEditor(q){
- const group=C.essays.includes(q)?C.essays:(C.foundationEssays||[]);
+ const group=essayGroup(q);
  const i=group.indexOf(q);
  const draft=state.drafts[q.id]||"";
  let checked=state.checks[q.id]||{};
  const sum=q.rubric.reduce((a,r)=>a+r[1],0);
- let html=pageHead("PRACTICE ESSAY / "+String(i+1).padStart(2,"0")+" OF 06","논술 연습실","맥락과 평가준거를 기준으로 직접 작성하고, 스스로 증거의 강도와 주제 연결을 검토하세요.");
- html+='<div class="writing-footer">'+link(C.essays.includes(q)?"essays":"foundation-answers","← 전체 논술","btn sm")+'<div class="switcher">'+group.map(z=>'<button class="'+(z.id===q.id?"active":"")+'" data-jump="'+E(z.id)+'">'+E(z.id.toUpperCase())+'</button>').join("")+'</div></div>';
- html+='<div class="essay-layout"><div class="essay-editor"><div class="card"><div class="prompt-heading"><div class="eyebrow">INTEGRATIVE ESSAY · 50 POINTS · 60 MINUTES</div><h2>'+E(q.title)+'</h2><p>'+E(q.prompt)+'</p></div>'+essayMinutes()+'<div class="writing-footer"><span class="subtle" style="font-size:12px">모범답안은 직접 작성 후 아래에서 비교할 수 있습니다.</span>'+btn("모범답안 바로보기 ↓","showModel","btn light sm")+'</div><div class="tag-row">'+q.weeks.map(w=>'<span class="tag green">제'+E(w)+'주차</span>').join("")+'</div><div class="writing-steps"><span>① 주장 한 문장</span><span>② 시대적 맥락</span><span>③ 역사적 관계 설명</span><span>④ 근거·반론</span><span>⑤ 결론</span></div><label for="essayDraft" class="eyebrow">MY ESSAY / 직접 작성</label><textarea class="writing-area" id="essayDraft" spellcheck="true" placeholder="첫 문단에서 질문에 대한 자신의 주장을 밝히세요. 다음 문단에서는 해당 시대의 조건과 구체적 사건을 활용해 주제들의 관계를 논증합니다.&#10;&#10;답안은 이 브라우저에만 자동 저장됩니다.">'+E(draft)+'</textarea><div class="writing-footer"><span class="writing-counter" id="draftCounter">'+draft.length.toLocaleString()+'자 · 이 브라우저에 자동 저장</span><div class="writing-actions">'+btn("답안 복사","copyEssay","btn sm")+btn("MD 내보내기","downloadEssay","btn sm primary")+'</div></div></div>';
+ let html=pageHead("PRACTICE ESSAY / "+String(i+1).padStart(2,"0")+" OF "+String(group.length).padStart(2,"0"),"논술 연습실","맥락과 평가준거를 기준으로 직접 작성하고, 스스로 증거의 강도와 주제 연결을 검토하세요.");
+ html+='<div class="writing-footer">'+link(isPrimary(q)?"essays":essayGroupRoute(q),"← 전체 논술","btn sm")+'<div class="switcher">'+group.map(z=>'<button class="'+(z.id===q.id?"active":"")+'" data-jump="'+E(z.id)+'">'+E(z.id.toUpperCase())+'</button>').join("")+'</div></div>';
+ html+='<div class="essay-layout"><div class="essay-editor"><div class="card"><div class="prompt-heading"><div class="eyebrow">INTEGRATIVE ESSAY · 50 POINTS · 60 MINUTES</div><h2>'+E(q.title)+'</h2><p>'+E(q.prompt)+'</p></div>'+essayMinutes()+(isPrimary(q)?writingPace():'')+'<div class="writing-footer"><span class="subtle" style="font-size:12px">모범답안은 직접 작성 후 아래에서 비교할 수 있습니다.</span>'+btn("모범답안 바로보기 ↓","showModel","btn light sm")+'</div><div class="tag-row">'+q.weeks.map(w=>'<span class="tag green">제'+E(w)+'주차</span>').join("")+'</div><div class="writing-steps"><span>① 주장 한 문장</span><span>② 시대적 맥락</span><span>③ 역사적 관계 설명</span><span>④ 근거·반론</span><span>⑤ 결론</span></div><label for="essayDraft" class="eyebrow">MY ESSAY / 직접 작성</label><textarea class="writing-area" id="essayDraft" spellcheck="true" placeholder="첫 문단에서 질문에 대한 자신의 주장을 밝히세요. 다음 문단에서는 해당 시대의 조건과 구체적 사건을 활용해 주제들의 관계를 논증합니다.&#10;&#10;답안은 이 브라우저에만 자동 저장됩니다.">'+E(draft)+'</textarea><div class="writing-footer"><span class="writing-counter" id="draftCounter">'+E(draftCountText(draft,q))+'</span><div class="writing-actions">'+btn("답안 복사","copyEssay","btn sm")+btn("MD 내보내기","downloadEssay","btn sm primary")+'</div></div></div>';
  html+='<div class="card" style="margin-top:15px"><div class="writing-footer"><h3 style="margin:0">문단 설계 참고</h3>'+btn("개요 보기","toggleOutline","btn sm")+'</div><div id="outlineWrap" hidden><div class="outline-box"><strong>모범답안 전체가 아닌 논증 순서</strong>'+q.outline.map((x,i)=>(i+1)+". "+E(x)).join("<br>")+'</div><div class="notice"><strong>주의할 해석</strong><br>'+q.pitfalls.map(E).join("<br>")+'</div></div></div>'+modelBody(q,i,false)+'</div>';
  html+='<aside class="essay-side"><div class="side-summary"><h3>연습용 평가준거 · 총 '+sum+'점</h3><table class="rubric"><thead><tr><th>평가 기준</th><th>배점</th></tr></thead><tbody>'+q.rubric.map(r=>'<tr><td><strong>'+E(r[0])+'</strong><br><span class="subtle">'+E(r[2])+'</span></td><td>'+r[1]+'</td></tr>').join("")+'</tbody></table></div>';
  html+='<div class="side-summary"><h3>스스로 점검하기</h3><div class="self-check">'+q.rubric.map((r,ix)=>'<label><input type="checkbox" data-rubric="'+ix+'" data-essay="'+E(q.id)+'" '+(checked[ix]?"checked":"")+'><span><strong>'+E(r[0])+'</strong><br>'+E(r[2])+'</span></label>').join("")+'</div><div class="score-preview"><strong id="rubricSelf">'+q.rubric.reduce((a,r,i)=>a+(checked[i]?r[1]:0),0)+'</strong><small>/ '+sum+' 점검 항목 충족 표시</small></div><p style="font-size:10px;color:var(--muted);margin:9px 0 0">표시 점수는 체크한 준거 배점의 합계일 뿐, 실제 내용의 채점 결과가 아닙니다.</p></div>';
@@ -191,7 +200,7 @@ function apa(){
  return html;
 }
 function updateNav(route){
- let active=route==="method"?"method":route.startsWith("week-")?"weeks":(route.startsWith("essay-")||route==="model-answers"||route==="foundation-answers")?"essays":route.startsWith("source-")?"sources":route;
+ let active=route==="method"?"method":route.startsWith("week-")?"weeks":(route.startsWith("essay-")||route==="model-answers"||route==="foundation-answers"||route==="historical-answers")?"essays":route.startsWith("source-")?"sources":route;
  for(const el of links()){
    const act=el.dataset.link===active;el.classList.toggle("active",act);if(act)el.setAttribute("aria-current","page");else el.removeAttribute("aria-current");
  }
@@ -212,7 +221,8 @@ function render(){
    else if(route==="connections")root.innerHTML=connections();
    else if(route==="essays")root.innerHTML=essays();
    else if(route==="model-answers")root.innerHTML=modelAnswers();
-   else if(route==="foundation-answers")root.innerHTML=modelAnswers(true);
+   else if(route==="foundation-answers")root.innerHTML=modelAnswers("foundation");
+   else if(route==="historical-answers")root.innerHTML=modelAnswers("historical");
    else if(route.startsWith("essay-") && findEssay(route.slice(6)))root.innerHTML=essayEditor(findEssay(route.slice(6)));
    else if(route==="apa")root.innerHTML=apa();
    else root.innerHTML=pageHead("NOT FOUND","내용을 찾을 수 없습니다","홈으로 이동해 주세요.")+link("home","학습실 홈 →","btn primary");
@@ -259,7 +269,7 @@ function exportEssay(){
  const a=document.createElement("a");a.href=url;a.download="산업인력개발사_논술_"+q.id.toUpperCase()+".md";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1200);
  toast("답안을 Markdown 파일로 내보냈습니다.");
 }
-function updateCounter(){const el=document.getElementById("draftCounter"),txt=document.getElementById("essayDraft");if(el&&txt)el.textContent=txt.value.length.toLocaleString()+"자 · 이 브라우저에 자동 저장";}
+function updateCounter(){const el=document.getElementById("draftCounter"),txt=document.getElementById("essayDraft");if(el&&txt)el.textContent=draftCountText(txt.value,findEssay(getRoute().slice(6)));}
 function updateRubric(){
  const q=findEssay(getRoute().slice(6));if(!q)return;
  const selected=state.checks[q.id]||{};
